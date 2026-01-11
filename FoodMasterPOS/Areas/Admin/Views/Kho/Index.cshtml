@@ -1,0 +1,125 @@
+﻿@model List<FoodMasterPOS.Models.Kho>
+
+@{
+    ViewData["Title"] = "Quản lý kho";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-4">Kho nguyên liệu</h2>
+
+<a class="btn btn-success mb-3"
+   href="/Admin/Kho/Create">
+    Thêm nguyên liệu
+</a>
+
+@Html.AntiForgeryToken()
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Mã nguyên liệu</th>
+            <th>Tên nguyên liệu</th>
+            <th>Số lượng tồn</th>
+            <th>Đơn vị tính</th>
+            <th style="width:150px">Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr id="row-@k.MaNguyenLieu">
+                <td>@k.MaNguyenLieu</td>
+                <td>@k.NguyenLieu?.TenNguyenLieu</td>
+                <td>@k.SoLuongTon.ToString("0.###")</td>
+                <td>@k.NguyenLieu?.DonViTinh</td>
+                <td>
+                    <a class="btn btn-warning btn-sm me-1"
+                       href="@Url.Action("Edit", "Kho", new { area = "Admin", id = k.MaNguyenLieu })">
+                        Sửa
+                    </a>
+
+                    <button type="button"
+                            class="btn btn-danger btn-sm btn-delete"
+                            data-id="@k.MaNguyenLieu"
+                            data-name="@k.NguyenLieu?.TenNguyenLieu"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteModal">
+                        Xóa
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- MODAL XÁC NHẬN XÓA -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa nguyên liệu
+                <strong id="delete-name"></strong>
+                không?
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Hủy
+                </button>
+
+                <button type="button"
+                        id="btn-confirm-delete"
+                        class="btn btn-danger">
+                    Xóa
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let deleteId = '';
+
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', function () {
+                deleteId = this.dataset.id;
+                document.getElementById('delete-name').innerText = this.dataset.name ?? '';
+            });
+        });
+
+        document.getElementById('btn-confirm-delete')
+            .addEventListener('click', function () {
+
+                fetch('@Url.Action("DeleteAjax", "Kho", new { area = "Admin" })', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken':
+                            document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: `id=${deleteId}`
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('row-' + deleteId).remove();
+                        bootstrap.Modal.getInstance(
+                            document.getElementById('deleteModal')
+                        ).hide();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            });
+    </script>
+}

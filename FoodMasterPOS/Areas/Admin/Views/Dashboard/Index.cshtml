@@ -1,0 +1,198 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    var topMon = ViewBag.TopoMonBan as IEnumerable<dynamic>;
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- ===== FILTER ===== -->
+    <form id="filterForm" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-medium">Từ ngày</label>
+            <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control form-control-lg" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-medium">Đến ngày</label>
+            <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control form-control-lg" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Lọc dữ liệu</button>
+        </div>
+        <div class="col-md-2">
+            <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })" class="btn btn-outline-secondary btn-lg w-100">Hôm nay</a>
+        </div>
+    </form>
+
+    <!-- ===== KPI ===== -->
+    <div class="row mb-4">
+        @* Doanh thu *@
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-1">Doanh thu</div>
+                    <div id="doanhThu" class="fs-4 fw-bold text-success">@string.Format("{0:N0}", ViewBag.DoanhThu ?? 0) đ</div>
+                </div>
+            </div>
+        </div>
+        @* Doanh thu tháng *@
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-1">Doanh thu tháng</div>
+                    <div id="doanhThuThang" class="fs-4 fw-bold text-primary">@string.Format("{0:N0}", ViewBag.DoanhThuThang ?? 0) đ</div>
+                </div>
+            </div>
+        </div>
+        @* Số hóa đơn *@
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-1">Số hóa đơn</div>
+                    <div id="soHoaDon" class="fs-4 fw-bold">@ViewBag.SoHoaDon ?? 0</div>
+                </div>
+            </div>
+        </div>
+        @* Hóa đơn đang order *@
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-1">Đang order</div>
+                    <div id="hoaDonDangOder" class="fs-4 fw-bold text-danger">@ViewBag.HoaDonDangOder ?? 0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CONTENT ===== -->
+    <div class="row">
+
+        <!-- TOP 5 MÓN BÁN CHẠY -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Top 5 món bán chạy</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:50px">#</th>
+                                <th>Tên món</th>
+                                <th class="text-end">SL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topMonTableBody">
+                            @if (topMon != null && topMon.Any())
+                            {
+                                var i = 1;
+                                foreach (var item in topMon)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@i</td>
+                                        <td>@Html.Raw(item.TenMon ?? "Chưa đặt tên")</td>
+                                        <td class="text-end fw-semibold">@item.SoLuong ?? 0</td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">Không có dữ liệu</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BIỂU ĐỒ DOANH THU -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Biểu đồ doanh thu</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+    <script>
+                $(function () {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Doanh thu (đ)', data: [], backgroundColor: '#0d6efd' }] },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.dataset.label + ': ' + ctx.raw.toLocaleString('vi-VN') + ' đ'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { ticks: { callback: value => value.toLocaleString('vi-VN') + ' đ' } }
+                    }
+                }
+            });
+
+            function loadDashboard() {
+                const tuNgay = $('[name="tuNgay"]').val();
+                const denNgay = $('[name="denNgay"]').val();
+
+                $.get('@Url.Action("GetDashboardData", "Dashboard", new { area = "Admin" })', { tuNgay, denNgay })
+                .done(function(res) {
+                    console.log(res); // debug JSON trả về
+
+                    // KPI
+                    $('#doanhThu').text((res.doanhThu ?? 0).toLocaleString('vi-VN') + ' đ');
+                    $('#doanhThuThang').text((res.doanhThuThang ?? 0).toLocaleString('vi-VN') + ' đ');
+                    $('#soHoaDon').text(res.soHoaDon ?? 0);
+                    $('#hoaDonDangOder').text(res.hoaDonDangOder ?? 0);
+
+                    // Chart
+                    revenueChart.data.labels = res.chartLabels || [];
+                    revenueChart.data.datasets[0].data = res.chartValues || [];
+                    revenueChart.update();
+
+                    // Top món
+                    // Top món
+        const tbody = $('#topMonTableBody');
+        tbody.empty();
+        if (res.topMon && res.topMon.length > 0) {
+            res.topMon.forEach((item, idx) => {
+                tbody.append(
+                    `<tr>
+                        <td class="fw-semibold">${idx + 1}</td>
+                        <td>${item.tenMon ?? 'Chưa đặt tên'}</td>
+                        <td class="text-end fw-semibold">${item.soLuong ?? 0}</td>
+                    </tr>`
+                );
+            });
+        } else {
+            tbody.append('<tr><td colspan="3" class="text-center text-muted py-4">Không có dữ liệu</td></tr>');
+        }
+
+                });
+            }
+
+            loadDashboard();
+            $('#filterForm').on('submit', e => { e.preventDefault(); loadDashboard(); });
+        });
+
+    </script>
+}

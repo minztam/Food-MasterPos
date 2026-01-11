@@ -1,0 +1,140 @@
+﻿@model FoodMasterPOS.Models.NhanVien
+@{
+    ViewData["Title"] = "Chỉnh sửa nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-warning text-dark text-center py-4">
+                    <h3 class="mb-0"><i class="fa fa-edit me-3"></i> CHỈNH SỬA NHÂN VIÊN</h3>
+                </div>
+
+                <div class="card-body p-5">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.MaNhanVien" />
+
+                        <div class="row g-4">
+                            <!-- Họ tên -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                                <input name="HoTen" value="@Model.HoTen" class="form-control form-control-lg" required />
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email đăng nhập <span class="text-danger">*</span></label>
+                                <input name="Email" type="email" value="@Model.NguoiDung?.Email"
+                                       class="form-control form-control-lg" required />
+                                <small class="text-muted">Có thể thay đổi</small>
+                            </div>
+
+                            <!-- Mật khẩu mới -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Mật khẩu mới</label>
+                                <input name="MatKhau" type="password" class="form-control form-control-lg"
+                                       placeholder="Để trống nếu không đổi" />
+                            </div>
+
+                            <!-- Vai trò -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Vai trò <span class="text-danger">*</span></label>
+                                <select name="VaiTro" class="form-select form-select-lg" required>
+                                    <option value="NhanVien" @(Model.NguoiDung?.VaiTro == "NhanVien" ? "selected" : "")>Nhân viên</option>
+                                    <option value="ThuNgan" @(Model.NguoiDung?.VaiTro == "ThuNgan" ? "selected" : "")>Thu ngân</option>
+                                    <option value="QuanLy" @(Model.NguoiDung?.VaiTro == "QuanLy" ? "selected" : "")>Quản lý</option>
+                                    <option value="Admin" @(Model.NguoiDung?.VaiTro == "Admin" ? "selected" : "")>Quản trị viên</option>
+                                </select>
+                            </div>
+
+                            <!-- Trạng thái -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Trạng thái tài khoản</label>
+                                <select name="TrangThai" class="form-select form-select-lg">
+                                    <option value="true" @(Model.NguoiDung?.TrangThai == true ? "selected" : "")>Hoạt động</option>
+                                    <option value="false" @(Model.NguoiDung?.TrangThai == false ? "selected" : "")>Khóa tài khoản</option>
+                                </select>
+                            </div>
+
+                            <!-- Người quản lý -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Người quản lý trực tiếp</label>
+                                <select name="MaQuanLy" class="form-select form-select-lg">
+                                    <option value="">-- Không có quản lý --</option>
+                                    @if (ViewBag.DanhSachQuanLy != null)
+                                    {
+                                        foreach (var item in ViewBag.DanhSachQuanLy as List<SelectListItem>)
+                                        {
+                                            <option value="@item.Value"
+                                                    @(item.Value == Model.MaQuanLy ? "selected" : "")>
+                                                @item.Text
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Avatar -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ảnh đại diện hiện tại</label>
+                                <div class="text-center mb-3">
+                                    <img src="~/uploads/nhanvien/@(string.IsNullOrEmpty(Model.HinhAnh) ? "default-avatar.png" : Model.HinhAnh)"
+                                         class="rounded-circle shadow-lg" width="130" height="130"
+                                         onerror="this.src='/images/default-avatar.png'" />
+                                </div>
+                                <input name="Avatar" type="file" class="form-control form-control-lg" accept="image/*" />
+                                <small class="text-muted">Để trống = giữ ảnh cũ</small>
+                            </div>
+
+                            <!-- Số điện thoại -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Số điện thoại</label>
+                                <input name="SDT" value="@Model.SDT" class="form-control form-control-lg" />
+                            </div>
+
+                            <!-- Ngày sinh -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ngày sinh</label>
+                                <input name="NgaySinh" type="date" value="@Model.NgaySinh?.ToString("yyyy-MM-dd")"
+                                       class="form-control form-control-lg" />
+                            </div>
+
+                            <!-- Giới tính -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Giới tính</label>
+                                <select name="GioiTinh" class="form-select form-select-lg">
+                                    <option value="">-- Chọn --</option>
+                                    <option value="Nam" @(Model.GioiTinh == "Nam" ? "selected" : "")>Nam</option>
+                                    <option value="Nữ" @(Model.GioiTinh == "Nữ" ? "selected" : "")>Nữ</option>
+                                    <option value="Khác" @(Model.GioiTinh == "Khác" ? "selected" : "")>Khác</option>
+                                </select>
+                            </div>
+
+                            <!-- Địa chỉ -->
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Địa chỉ</label>
+                                <input name="DiaChi" value="@Model.DiaChi" class="form-control form-control-lg" />
+                            </div>
+                        </div>
+
+                        <div class="mt-5 text-center">
+                            <button type="submit" class="btn btn-success btn-lg px-5 shadow">
+                                <i class="fa fa-save me-2"></i> Cập nhật thông tin
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary btn-lg px-5 ms-3 shadow">
+                                <i class="fa fa-arrow-left me-2"></i> Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

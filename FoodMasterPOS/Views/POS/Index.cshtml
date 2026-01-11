@@ -1,0 +1,91 @@
+﻿@{
+    ViewData["Title"] = "POS - Chọn bàn";
+    Layout = "~/Views/Shared/_LayoutPOS.cshtml";
+}
+
+<div class="container-fluid py-3">
+
+    <h4 class="mb-3 fw-bold">🧾 POS – Chọn bàn / Order</h4>
+
+    <div class="row g-3">
+
+        <!-- ORDER MANG VỀ -->
+        <div class="col-12">
+            <a href="@Url.Action("Order", "POS", new { maBan = "MANGVE" })"
+               class="btn btn-warning w-100 py-3 fs-5 fw-bold shadow-sm">
+                🛍️ ORDER MANG VỀ
+            </a>
+        </div>
+
+        <!-- DANH SÁCH BÀN -->
+        @foreach (var ban in ViewBag.Bans)
+        {
+            bool isDangPhucVu = ban.TrangThai == "DangPhucVu";
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <button type="button"
+                        class="btn w-100 py-3 border shadow-sm
+                                   @(isDangPhucVu ? "btn-danger" : "btn-success")"
+                        onclick="chonBan('@ban.MaBan', '@ban.TenBan', @(isDangPhucVu.ToString().ToLower()))">
+
+                    <div class="fw-bold fs-6">@ban.TenBan</div>
+                    <small class="d-block mt-1">
+                        @(isDangPhucVu ? "Đang phục vụ" : "Nhấn để mở bàn")
+                    </small>
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- MODAL XÁC NHẬN MỞ BÀN -->
+<div class="modal fade" id="modalMoBan" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận mở bàn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn mở <strong id="tenBan"></strong> không?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Huỷ
+                </button>
+
+                <a id="btnXacNhanMoBan"
+                   class="btn btn-primary">
+                    Mở bàn
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function chonBan(maBan, tenBan, dangPhucVu) {
+
+            // Nếu đang phục vụ → vào thẳng order
+            if (dangPhucVu) {
+                window.location.href = '/POS/Order?maBan=' + maBan;
+                return;
+            }
+
+            // Nếu bàn trống → hiện modal xác nhận
+            document.getElementById('tenBan').innerText = tenBan;
+            document.getElementById('btnXacNhanMoBan').href =
+                '/POS/Order?maBan=' + maBan;
+
+            var modal = new bootstrap.Modal(document.getElementById('modalMoBan'));
+            modal.show();
+        }
+    </script>
+}

@@ -1,0 +1,199 @@
+﻿@model IEnumerable<FoodMasterPOS.Models.Ban>
+@{
+    ViewData["Title"] = "Sơ đồ bàn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Sơ đồ bàn nhà hàng</h3>
+            <div class="text-muted fs-6">
+                Tổng: <strong>@Model.Count()</strong> |
+                Trống: <strong class="text-success">@Model.Count(b => b.TrangThai == "Trống")</strong> |
+                Đang dùng: <strong class="text-danger">@Model.Count(b => b.TrangThai == "DangPhucVu")</strong> 
+            </div>
+        </div>
+
+        <a href="@Url.Action("Create", "Ban", new{ area = "Admin"})" class="btn btn-success px-4">
+            + Thêm bàn
+        </a>
+    </div>
+
+    <!-- CARD -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-primary text-white text-center py-3">
+            <h5 class="mb-0 fw-semibold">Sơ đồ khu vực bàn</h5>
+        </div>
+
+        <div class="card-body bg-light p-4">
+
+            <!-- LEGEND -->
+            <div class="d-flex justify-content-center gap-4 mb-4 flex-wrap">
+                <span class="legend-item text-success">● Trống</span>
+                <span class="legend-item text-danger">● Đang phục vụ</span>
+            </div>
+
+            <!-- GRID -->
+            <div class="row g-4 justify-content-center">
+                @foreach (var ban in Model)
+                {
+                    var statusClass = ban.TrangThai switch
+                    {
+                        "DangPhucVu" or "Đang dùng" => "table-busy",
+                        "Đặt trước" => "table-reserved",
+                        _ => "table-free"
+                    };
+
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="table-card @statusClass">
+
+                            <div class="text-center">
+                                <i class="fa fa-chair fs-2 mb-2"></i>
+                                <div class="fw-semibold">@ban.TenBan</div>
+                            </div>
+
+                            <div class="table-status"
+                                 onclick="handleTableClick('@ban.MaBan','@ban.TrangThai')">
+                                @ban.TrangThai
+                            </div>
+
+                            <div class="dropdown position-absolute top-0 end-0 m-1">
+                                <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
+                                    <i class="fa fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-action="Edit"
+                                           asp-route-id="@ban.MaBan">Sửa</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger"
+                                           asp-action="Delete"
+                                           asp-route-id="@ban.MaBan"
+                                           onclick="return confirm('Xóa bàn @ban.TenBan ?')">
+                                            Xóa
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fa fa-chair fs-1 mb-3"></i>
+                    <div>Chưa có bàn nào</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index:1100">
+    <div id="toast" class="toast text-white border-0">
+        <div class="toast-body fw-medium" id="toast-message"></div>
+    </div>
+</div>
+
+<style>
+    .legend-item {
+        font-weight: 500;
+        font-size: 15px;
+    }
+
+    .table-card {
+        position: relative;
+        height: 140px;
+        border-radius: 12px;
+        padding: 16px;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .table-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,.15);
+        }
+
+    .table-free {
+        background: #28a745;
+    }
+
+    .table-busy {
+        background: #dc3545;
+    }
+
+    .table-reserved {
+        background: #0d6efd;
+    }
+
+    .table-status {
+        margin-top: 10px;
+        font-size: 13px;
+        background: rgba(255,255,255,.2);
+        padding: 4px 10px;
+        border-radius: 20px;
+        text-align: center;
+    }
+
+    .btn-light {
+        background: rgba(255,255,255,.85);
+        border: none;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        function toast(msg, type = 'danger') {
+            const t = document.getElementById('toast');
+            t.className = `toast text-white bg-${type}`;
+            document.getElementById('toast-message').innerText = msg;
+            new bootstrap.Toast(t, { delay: 3000 }).show();
+        }
+
+        function handleTableClick(maBan, trangThai) {
+            if (trangThai === 'DangPhucVu' || trangThai === 'Đang dùng') {
+                window.location.href =
+                    '@Url.Action("PhucVu", "Ban", new { area = "Admin" })?maBan=' + maBan;
+                return;
+            }
+
+            if (trangThai === 'Đặt trước') {
+                toast('Bàn đã được đặt trước');
+                return;
+            }
+
+            if (!confirm('Mở bàn để phục vụ?')) return;
+
+            fetch('@Url.Action("MoBan", "Ban", new { area = "Admin" })', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': token
+                },
+                body: 'maBan=' + maBan
+            })
+            .then(r => r.json())
+            .then(r => r.success
+                ? window.location.href = r.redirectUrl
+                : toast(r.message));
+        }
+    </script>
+}

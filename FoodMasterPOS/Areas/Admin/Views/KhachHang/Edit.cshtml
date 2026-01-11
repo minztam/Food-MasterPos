@@ -1,0 +1,42 @@
+﻿@model FoodMasterPOS.Models.KhachHang
+
+@{
+    ViewData["Title"] = "Cập nhật khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-4">Cập nhật khách hàng</h2>
+
+<form asp-action="Edit"
+      asp-controller="KhachHang"
+      asp-area="Admin"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <!-- ID -->
+    <input type="hidden" name="id" value="@Model.MaKhachHang" />
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Tên khách hàng</label>
+        <input name="tenKhachHang"
+               class="form-control"
+               value="@Model.TenKhachHang"
+               placeholder="Nhập tên khách hàng" />
+
+        <span class="text-danger">
+            @Html.ValidationSummary(false)
+        </span>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="submit" class="btn btn-success">
+            Lưu thay đổi
+        </button>
+
+        <a href="@Url.Action("Index", "KhachHang", new { area = "Admin" })"
+           class="btn btn-secondary">
+            Huỷ
+        </a>
+    </div>
+</form>

@@ -1,0 +1,23 @@
+﻿@if (ViewData["CanDelete"] != null && !(bool)ViewData["CanDelete"])
+{
+    <div class="alert alert-danger text-center">
+        <h4>Không thể xóa nhân viên này!</h4>
+        <p>@ViewData["Warning"]</p>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <h4>Bạn có chắc chắn muốn xóa nhân viên?</h4>
+        <p><strong>@Model.HoTen</strong> - @Model.NguoiDung?.Email</p>
+        <p class="text-danger">Hành động này không thể hoàn tác!</p>
+
+        <form asp-action="DeleteConfirmed" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.MaNhanVien" />
+            <button type="submit" class="btn btn-danger">XÓA NGAY</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Hủy bỏ</a>
+        </form>
+    </div>
+}

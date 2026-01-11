@@ -1,0 +1,211 @@
+﻿@model FoodMasterPOS.Models.MonAn
+@{
+    Layout = null;
+    var listNguyenLieu = ViewBag.NguyenLieuList as List<FoodMasterPOS.Models.NguyenLieu>;
+}
+
+<div class="card shadow-sm rounded-3 border-0">
+    <!-- HEADER -->
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-semibold">
+            Công thức món: <span class="text-warning">@Model.TenMonAn</span>
+        </h5>
+    </div>
+
+    <div class="card-body p-4">
+
+        <!-- FORM THÊM NGUYÊN LIỆU -->
+        <div class="border rounded-3 p-3 mb-4 bg-light">
+            <h6 class="fw-semibold text-primary mb-3">Thêm nguyên liệu</h6>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label fw-medium">Nguyên liệu</label>
+                    <select id="nguyenLieu" class="form-select">
+                        <option value="">-- Chọn nguyên liệu --</option>
+                        @foreach (var nl in listNguyenLieu)
+                        {
+                            <option value="@nl.MaNguyenLieu">
+                                @nl.TenNguyenLieu (@nl.DonViTinh)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-medium">Số lượng</label>
+                    <input type="number"
+                           id="soLuong"
+                           class="form-control"
+                           step="0.001"
+                           min="0.001"
+                           placeholder="VD: 0.2" />
+                </div>
+
+                <div class="col-md-3">
+                    <button id="btnAddCT" class="btn btn-success w-100">
+                        Thêm
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DANH SÁCH NGUYÊN LIỆU -->
+        <h6 class="fw-semibold text-primary mb-3">
+            Danh sách nguyên liệu
+        </h6>
+
+        <div class="table-responsive border rounded-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th style="width:50px">#</th>
+                        <th class="text-start">Nguyên liệu</th>
+                        <th style="width:140px">Số lượng</th>
+                        <th style="width:120px">Đơn vị</th>
+                        <th style="width:160px">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="ctTable"></tbody>
+            </table>
+
+            <!-- EMPTY STATE -->
+            <div id="emptyState" class="text-center py-5 d-none">
+                <div class="text-muted fs-6">
+                    Chưa có nguyên liệu nào trong công thức
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL XÓA -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-danger text-white">
+                <h6 class="modal-title">Xác nhận xóa</h6>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="mb-2">
+                    Bạn chắc chắn muốn xóa nguyên liệu:
+                </p>
+                <strong id="deleteItemName" class="text-danger"></strong>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-danger px-4" id="confirmDeleteBtn">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index:1100">
+    <div id="liveToast" class="toast text-white border-0">
+        <div class="d-flex">
+            <div class="toast-body fw-medium" id="toastMessage"></div>
+            <button class="btn-close btn-close-white m-auto me-2" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const maMonAn = "@Model.MaMonAn";
+    const toast = new bootstrap.Toast(document.getElementById('liveToast'), { delay: 3000 });
+
+    function showToast(type, message) {
+        const el = document.getElementById('liveToast');
+        el.className = `toast text-white bg-${type}`;
+        $("#toastMessage").text(message);
+        toast.show();
+    }
+
+    function loadCT() {
+        $.get(`/Admin/CongThuc/Index?maMonAn=${maMonAn}`, res => {
+            const tbody = $("#ctTable");
+            tbody.empty();
+
+            if (!res.data || res.data.length === 0) {
+                $("#emptyState").removeClass("d-none");
+                return;
+            }
+
+            $("#emptyState").addClass("d-none");
+
+            res.data.forEach((x, i) => {
+                tbody.append(`
+                    <tr class="text-center">
+                        <td>${i + 1}</td>
+                        <td class="text-start fw-medium">${x.tenNguyenLieu}</td>
+                        <td>${Number(x.soLuong).toFixed(1)}</td>
+                        <td class="text-muted">${x.donViTinh}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning me-1"
+                                onclick="editCT('${x.maNguyenLieu}','${x.tenNguyenLieu}',${x.soLuong})">
+                                Sửa
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                onclick="deleteCT('${x.maNguyenLieu}','${x.tenNguyenLieu}')">
+                                Xóa
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+        });
+    }
+
+    $("#btnAddCT").click(() => {
+        $.post(`/Admin/CongThuc/Create`, {
+            maMonAn,
+            maNguyenLieu: $("#nguyenLieu").val(),
+            soLuong: $("#soLuong").val()
+        }, res => {
+            showToast(res.success ? "success" : "danger", res.message);
+            if (res.success) {
+                $("#nguyenLieu").val("");
+                $("#soLuong").val("");
+                loadCT();
+            }
+        });
+    });
+
+    window.editCT = (maNL, tenNL, oldSL) => {
+        const sl = prompt(`Số lượng mới cho ${tenNL}:`, oldSL);
+        if (!sl || sl <= 0) return;
+
+        $.post(`/Admin/CongThuc/Update`, {
+            maMonAn, maNguyenLieu: maNL, soLuong: sl
+        }, res => {
+            showToast(res.success ? "success" : "danger", res.message);
+            if (res.success) loadCT();
+        });
+    };
+
+    let deleteMaNL = null;
+
+    window.deleteCT = (maNL, tenNL) => {
+        deleteMaNL = maNL;
+        $("#deleteItemName").text(tenNL);
+        $("#deleteModal").modal("show");
+    };
+
+    $("#confirmDeleteBtn").click(() => {
+        $.post(`/Admin/CongThuc/Delete`, {
+            maMonAn, maNguyenLieu: deleteMaNL
+        }, res => {
+            showToast(res.success ? "success" : "danger", res.message);
+            if (res.success) {
+                $("#deleteModal").modal("hide");
+                loadCT();
+            }
+        });
+    });
+
+    $(loadCT);
+</script>

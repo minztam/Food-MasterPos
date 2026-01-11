@@ -1,0 +1,87 @@
+﻿@{
+    ViewData["Title"] = "Tạo hóa đơn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h4 class="mb-3">Tạo hóa đơn mới</h4>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <form method="post"
+                      action="@Url.Action("TaoHoaDon", "HoaDon", new { area = "Admin" })">
+                    @Html.AntiForgeryToken()
+
+                    <!-- LOẠI HÓA ĐƠN -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Loại hóa đơn</label>
+
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="loaiHoaDon"
+                                   id="mangVe"
+                                   value="mangve"
+                                   checked />
+                            <label class="form-check-label" for="mangVe">
+                                Mang về
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="loaiHoaDon"
+                                   id="taiBan"
+                                   value="taiban" />
+                            <label class="form-check-label" for="taiBan">
+                                Tại bàn
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- NHẬP MÃ BÀN -->
+                    <div class="mb-3" id="banGroup" style="display:none;">
+                        <label class="form-label fw-semibold">Mã bàn</label>
+                        <input type="text"
+                               class="form-control"
+                               name="maBan"
+                               id="maBan"
+                               placeholder="Ví dụ: B01, B02" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> Tạo hóa đơn
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const mangVe = document.getElementById('mangVe');
+        const taiBan = document.getElementById('taiBan');
+        const banGroup = document.getElementById('banGroup');
+        const maBan = document.getElementById('maBan');
+
+        function toggleBan() {
+            if (taiBan.checked) {
+                banGroup.style.display = 'block';
+                maBan.required = true;
+            } else {
+                banGroup.style.display = 'none';
+                maBan.required = false;
+                maBan.value = '';
+            }
+        }
+
+        mangVe.addEventListener('change', toggleBan);
+        taiBan.addEventListener('change', toggleBan);
+    </script>
+}

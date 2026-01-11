@@ -1,0 +1,111 @@
+﻿@model FoodMasterPOS.Models.Ban
+@{
+    ViewData["Title"] = "Thêm bàn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid pt-3">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Thêm bàn mới</h4>
+            <div class="text-muted" style="font-size:14px;">
+                Khai báo bàn sử dụng trong khu vực phục vụ
+            </div>
+        </div>
+
+        <a href="@Url.Action("Index", "Ban", new{ area = "Admin"})" class="btn btn-outline-secondary">
+            ← Quay lại
+        </a>
+    </div>
+
+    <!-- FORM -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4">
+
+            <form asp-area="Admin"
+                  asp-controller="Ban"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="MaBan" class="form-label fw-semibold">
+                            Mã bàn
+                        </label>
+                        <input name="maBan"
+                               class="form-control"
+                               placeholder="Ví dụ: A1, B3..." />
+                        <span asp-validation-for="MaBan" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TenBan" class="form-label fw-semibold">
+                            Tên bàn
+                        </label>
+                        <input name="tenBan"
+                               class="form-control"
+                               placeholder="Tên gọi bàn..." />
+                        <span asp-validation-for="TenBan" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ViTri" class="form-label fw-semibold">
+                            Vị trí
+                        </label>
+                        <input name="viTri"
+                               class="form-control"
+                               placeholder="Ví dụ: Khu A, Tầng 2..." />
+                        <span asp-validation-for="ViTri" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TrangThai" class="form-label fw-semibold">
+                            Trạng thái
+                        </label>
+                        <select name="trangThai" class="form-select">
+                            <option value="Trống">Trống</option>
+                            <option value="Đang dùng">Đang dùng</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- ACTION -->
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                        Hủy
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        Lưu bàn
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    label.form-label {
+        font-size: 14px;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 14px;
+        padding: 8px 10px;
+    }
+
+    h4 {
+        font-size: 20px;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

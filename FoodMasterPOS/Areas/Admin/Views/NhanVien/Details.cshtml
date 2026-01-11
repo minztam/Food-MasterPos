@@ -1,0 +1,138 @@
+﻿@model FoodMasterPOS.Models.NhanVien
+@{
+    ViewData["Title"] = "Chi tiết nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <!-- Header với ảnh nền + avatar -->
+                <div class="position-relative">
+                    <div class="bg-gradient" style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <div class="position-absolute bottom-0 start-50 translate-middle-x mb-3">
+                        <img src="~/uploads/nhanvien/@(string.IsNullOrEmpty(Model.HinhAnh) ? "default-avatar.png" : Model.HinhAnh)"
+                             class="rounded-circle border border-5 border-white shadow-lg"
+                             width="160" height="160"
+                             onerror="this.src='/images/default-avatar.png'" />
+                    </div>
+                </div>
+
+                <!-- Thông tin chính -->
+                <div class="card-body pt-5 text-center">
+                    <h2 class="fw-bold text-primary mb-1">@Model.HoTen</h2>
+                    <p class="text-muted fs-5 mb-3">
+                        @Model.NguoiDung?.Email
+                    </p>
+
+                    <!-- Vai trò + Trạng thái -->
+                    <div class="d-flex justify-content-center gap-3 mb-4">
+                        @{
+                            var vaiTro = Model.NguoiDung?.VaiTro ?? "NhanVien";
+                            var badgeClass = vaiTro switch
+                            {
+                                "Admin" => "bg-danger",
+                                "QuanLy" => "bg-warning text-dark",
+                                "ThuNgan" => "bg-info text-white",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @badgeClass fs-5 px-4 py-2">@vaiTro</span>
+
+                        @if (Model.NguoiDung?.TrangThai == true)
+                        {
+                            <span class="badge bg-success fs-5 px-4 py-2">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-5 px-4 py-2">Đã khóa</span>
+                        }
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="mb-4">
+                        <a asp-action="Edit" asp-route-id="@Model.MaNhanVien" class="btn btn-warning btn-lg px-4">
+                            <i class="fa fa-edit me-2"></i>Chỉnh sửa
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg px-4 ms-2">
+                            <i class="fa fa-arrow-left me-2"></i>Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Thông tin chi tiết -->
+                <div class="card-body border-top">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-id-card text-primary fs-4 me-3"></i>
+                                <div>
+                                    <small class="text-muted">Mã nhân viên</small>
+                                    <p class="fw-bold mb-0">@Model.MaNhanVien</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-phone text-success fs-4 me-3"></i>
+                                <div>
+                                    <small class="text-muted">Số điện thoại</small>
+                                    <p class="fw-bold mb-0">@(Model.SDT ?? "Chưa cập nhật")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-calendar text-info fs-4 me-3"></i>
+                                <div>
+                                    <small class="text-muted">Ngày sinh</small>
+                                    <p class="fw-bold mb-0">@(Model.NgaySinh?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-venus-mars text-pink fs-4 me-3"></i>
+                                <div>
+                                    <small class="text-muted">Giới tính</small>
+                                    <p class="fw-bold mb-0">@(Model.GioiTinh ?? "Chưa cập nhật")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-map-marker-alt text-danger fs-4 me-3"></i>
+                                <div>
+                                    <small class="text-muted">Địa chỉ</small>
+                                    <p class="fw-bold mb-0">@(Model.DiaChi ?? "Chưa cập nhật")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-user-tie text-purple fs-4 me-3"></i>
+                                <div>
+                                    <small class="text-muted">Người quản lý</small>
+                                    <p class="fw-bold mb-0">
+                                        @(Model.QuanLy != null ? Model.QuanLy.HoTen : "<span class='text-success'>Là cấp cao nhất</span>")
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-pink {
+        color: #e83e8c;
+    }
+
+    .bg-purple {
+        color: #6f42c1;
+    }
+</style>

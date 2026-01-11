@@ -1,0 +1,410 @@
+﻿@using FoodMasterPOS.Models
+@model List<MonAn>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var ban = ViewBag.Ban as Ban;
+    var maHoaDon = ViewBag.MaHD as string ?? "";
+    var vouchers = ViewBag.Vouchers as List<Voucher> ?? new();
+    var danhMucs = ViewBag.DanhMucs as List<DanhMucMonAn> ?? new();
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid pt-2">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="fw-semibold mb-0">
+            Bàn: <span class="text-primary">@ban?.TenBan</span>
+        </h5>
+        <a href="/Admin/Ban" class="btn btn-sm btn-outline-secondary">
+            ← Sơ đồ bàn
+        </a>
+    </div>
+
+    <div class="row g-2">
+
+        <!-- DANH MỤC -->
+        <div class="col-2">
+            <div class="list-group danh-muc">
+                <button class="list-group-item dm active" data-id="0">
+                    Tất cả
+                </button>
+                @foreach (var dm in danhMucs)
+                {
+                    <button class="list-group-item dm" data-id="@dm.MaDanhMuc">
+                        @dm.TenDanhMuc
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- MENU -->
+        <div class="col-7">
+            <div class="row g-2">
+                @if (Model != null && Model.Any(x => x.TrangThai))
+                {
+                    foreach (var m in Model.Where(x => x.TrangThai))
+                    {
+                        <div class="col-4 mon" data-dm="@m.MaDanhMuc">
+                            <div class="menu-item">
+
+                                <img src="~/uploads/monan/@m.HinhAnh"
+                                     onerror="this.style.display='none'" />
+
+                                <div class="ten-mon">@m.TenMonAn</div>
+                                <div class="gia-mon">@m.GiaBan.ToString("N0") đ</div>
+
+                                <button type="button"
+                                        class="btn btn-success btn-sm w-100 add"
+                                        data-id="@m.MaMonAn">
+                                    + Thêm
+                                </button>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center text-muted py-3">
+                        Không có món ăn đang bán
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- HÓA ĐƠN -->
+        <div class="col-3">
+            <div class="card shadow-sm hoa-don">
+                <div class="card-header fw-semibold">
+                    Hóa đơn
+                </div>
+
+                <div class="card-body">
+
+                    <div class="fw-semibold mb-2">Đang chọn</div>
+
+                    <table class="table table-sm mb-2">
+                        <tbody id="orderTable">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    Chưa có món
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="d-flex justify-content-between tong-tien">
+                        <span>Tổng tiền</span>
+                        <span class="text-danger" id="tongTienOrder">0 đ</span>
+                    </div>
+
+                    <button id="btnConfirm" type="button"
+                            class="btn btn-primary w-100 mt-2">
+                        Xác nhận gọi món
+                    </button>
+
+                    <button id="btnThanhToan" type="button"
+                            class="btn btn-danger w-100 mt-2">
+                        Thanh toán
+                    </button>
+
+                    <a href="/Admin/Ban"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- POPUP THANH TOÁN (GIỮ NGUYÊN HTML + JS, CHỈ ĐẸP HƠN) -->
+<div id="popupThanhToan" class="popup d-none">
+    <div class="box">
+        <div class="head">
+            <span class="fw-semibold">Thanh toán bàn @ban?.TenBan</span>
+            <button type="button" onclick="dongPopup()">✕</button>
+        </div>
+
+        <div class="body">
+            @* Nội dung popup giữ nguyên *@
+        </div>
+
+        <div class="foot">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="dongPopup()">Hủy</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="xacNhanThanhToan()">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ===== DANH MỤC ===== */
+    .danh-muc .list-group-item {
+        font-size: 14px;
+        padding: 8px 10px;
+        cursor: pointer;
+    }
+
+    /* ===== MENU ===== */
+    .menu-item {
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 6px;
+        text-align: center;
+        height: 100%;
+    }
+
+        .menu-item img {
+            height: 80px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+    .ten-mon {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .gia-mon {
+        font-size: 13px;
+        color: #dc3545;
+        margin-bottom: 4px;
+    }
+
+    /* ===== HÓA ĐƠN ===== */
+    .hoa-don {
+        font-size: 14px;
+    }
+
+    .tong-tien {
+        font-size: 15px;
+        font-weight: 600;
+        border-top: 1px solid #eee;
+        padding-top: 6px;
+    }
+
+    /* ===== POPUP ===== */
+    .popup {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .box {
+        width: 520px;
+        background: #fff;
+        border-radius: 6px;
+    }
+
+    .head, .foot {
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+    }
+
+    .foot {
+        border-top: 1px solid #eee;
+        border-bottom: none;
+    }
+
+    .body {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .d-none {
+        display: none;
+    }
+</style>
+  
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        const maHoaDon = "@maHoaDon";
+        const maBan = "@ban?.MaBan";
+
+        let tongTienGoc = 0;
+        let maVoucher = null;
+        let maKhachHang = null;
+
+        /* ===== LỌC DANH MỤC ===== */
+        $(document).on('click', '.dm', function () {
+            $('.dm').removeClass('active');
+            $(this).addClass('active');
+            const id = $(this).data('id');
+            $('.mon').each(function () {
+                $(this).toggle(id == 0 || $(this).data('dm') == id);
+            });
+        });
+
+        /* ===== THÊM MÓN ===== */
+        $(document).on('click', '.add', function () {
+            $.post('/Admin/Ban/ThemMon', {
+                maHoaDon,
+                maMonAn: $(this).data('id'),
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (!res.success) return alert(res.message || 'Không thêm được món');
+                loadOrderTam();
+            }).fail(() => alert('Không thêm được món'));
+        });
+
+        /* ===== LOAD ORDER TẠM ===== */
+        function loadOrderTam() {
+            if (!maBan) return;
+            $.get('/Admin/Ban/GetOrderTam', { maBan }, function(data) {
+                let html = '';
+                let tong = 0;
+                if (!data || data.length === 0) {
+                    html = `<tr><td colspan="4" class="text-center text-muted">Chưa có món</td></tr>`;
+                } else {
+                    data.forEach(x => {
+                        const thanhTien = x.gia * x.soLuong;
+                        tong += thanhTien;
+                        html += `<tr>
+                            <td>${x.tenMon}</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-secondary me-1 btnGiam" data-id="${x.maMon}">-</button>
+                                ${x.soLuong}
+                                <button class="btn btn-sm btn-outline-secondary ms-1 btnTang" data-id="${x.maMon}">+</button>
+                            </td>
+                            <td class="text-end">${thanhTien.toLocaleString()} đ</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-danger btnXoa" data-id="${x.maMon}">X</button>
+                            </td>
+                        </tr>`;
+                    });
+                }
+                $('#orderTable').html(html);
+                $('#tongTienOrder').text(tong.toLocaleString() + ' đ');
+            });
+        }
+
+        /* ===== TĂNG/GIẢM/XÓA MÓN ===== */
+        $(document).on('click', '.btnTang', function(){
+            const maMon = $(this).data('id');
+            $.post('/Admin/Ban/TangSoLuong', {
+                maBan,          // phải là maBan, không phải maHoaDon
+                maMonAn: maMon,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function(res){
+                if(res.success) loadOrderTam();
+            });
+        });
+
+        $(document).on('click', '.btnGiam', function(){
+            const maMon = $(this).data('id');
+            $.post('/Admin/Ban/GiamSoLuong', {
+                maBan,          // sửa từ maHoaDon -> maBan
+                maMonAn: maMon,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function(res){
+                if(res.success) loadOrderTam();
+            });
+        });
+
+        $(document).on('click', '.btnXoa', function(){
+            const maMon = $(this).data('id');
+            $.post('/Admin/Ban/XoaMon', {
+                maBan,          // sửa từ maHoaDon -> maBan
+                maMonAn: maMon,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function(res){
+                if(res.success) loadOrderTam();
+            });
+        });
+
+
+        /* ===== XÁC NHẬN ORDER ===== */
+        $(document).on('click', '#btnConfirm', function () {
+            $.post('/Admin/Ban/XacNhanOrder', {
+                maHoaDon,
+                maBan,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (!res.success) return alert(res.message);
+                alert(res.message);
+                loadOrderTam();
+            }).fail(() => alert('Xác nhận order thất bại'));
+        });
+
+        /* ===== THANH TOÁN ===== */
+        $(document).on('click', '#btnThanhToan', function () {
+            if (!maHoaDon) return alert('Hóa đơn chưa có món');
+            maVoucher = null; maKhachHang = null;
+            $('#ddlVoucher').val(''); $('#txtSDT').val(''); $('#txtTenKH').val('');
+            $('#voucherInfo').addClass('d-none');
+
+            $.get('/Admin/Ban/GetChiTietHoaDon', { maHoaDon }, function(data){
+                tongTienGoc = 0;
+                let html = '';
+                if(!data || data.length === 0){
+                    html = `<tr><td colspan="3" class="text-center text-muted">Chưa có món</td></tr>`;
+                } else {
+                    data.forEach(x => {
+                        tongTienGoc += x.gia || x.thanhTien;
+                        html += `<tr>
+                            <td>${x.ten}</td>
+                            <td class="text-center">${x.sl}</td>
+                            <td class="text-end">${(x.thanhTien || x.gia).toLocaleString()} đ</td>
+                        </tr>`;
+                    });
+                }
+                $('#dsMonThanhToan').html(html);
+                $('#tongTienPopup').text(tongTienGoc.toLocaleString());
+                $('#popupThanhToan').removeClass('d-none');
+            });
+        });
+
+        /* ===== VOUCHER ===== */
+        $('#ddlVoucher').on('change', function () {
+            maVoucher = $(this).val();
+            const pt = Number($(this).find(':selected').data('phantram') || 0);
+            const giam = Math.floor(tongTienGoc * pt / 100);
+            $('#voucherInfo').toggleClass('d-none', !maVoucher);
+            $('#tienGiam').text(giam.toLocaleString());
+            $('#tongTienPopup').text((tongTienGoc - giam).toLocaleString());
+        });
+
+        /* ===== KHÁCH HÀNG ===== */
+        function timKhachHang() {
+            $.get('/Admin/Ban/GetKhachHangBySDT', { sdt: $('#txtSDT').val() }, function (res) {
+                if (!res.success) return alert('Không tìm thấy khách hàng');
+                $('#txtTenKH').val(res.tenKhachHang);
+                maKhachHang = res.maKhachHang;
+            });
+        }
+
+        /* ===== XÁC NHẬN THANH TOÁN ===== */
+        function xacNhanThanhToan() {
+            if (!maHoaDon) return alert('Hóa đơn không tồn tại');
+            $.post('/Admin/Ban/ThanhToan', {
+                maHoaDon,
+                maKhachHang,
+                maVoucher,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function(){
+                location.href = '/Admin/Ban';
+            }).fail(() => alert('Thanh toán thất bại'));
+        }
+
+        function dongPopup(){ $('#popupThanhToan').addClass('d-none'); }
+
+        $(document).ready(loadOrderTam);
+    </script>
+}

@@ -1,0 +1,108 @@
+﻿@using FoodMasterPOS.Models
+@model List<HoaDon>
+
+@{
+    ViewData["Title"] = "Hóa đơn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h4 class="mb-3">Danh sách hóa đơn</h4>
+
+<!-- TẠO HÓA ĐƠN MANG VỀ -->
+<div class="d-flex justify-content-end mb-3">
+    <form method="post"
+          action="@Url.Action("TaoHoaDon", "HoaDon", new { area = "Admin" })">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="loaiHoaDon" value="mangve" />
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-plus"></i> Hóa đơn mang về
+        </button>
+    </form>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã hóa đơn</th>
+                    <th>Loại</th>
+                    <th>Ngày lập</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center" style="width:180px">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Chưa có hóa đơn
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var hd in Model)
+                    {
+                        <tr>
+                            <td>@hd.MaHoaDon</td>
+
+                            <td>
+                                @if (hd.MaBan == null)
+                                {
+                                    <span class="badge bg-secondary">Mang về</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info text-dark">
+                                        Bàn: @hd.Ban?.TenBan
+                                    </span>
+                                }
+                            </td>
+
+                            <td>@hd.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+
+                            <td class="text-end fw-semibold text-danger">
+                                @hd.TongTien.ToString("N0") đ
+                            </td>
+
+                            <td>
+                                @if (hd.TrangThai == "DaThanhToan")
+                                {
+                                    <span class="badge bg-success">Đã thanh toán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Đang mở</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <!-- XEM / THÊM MÓN -->
+                                <a href="@Url.Action("ChiTiet", "HoaDon",
+                                                                            new { area = "Admin", maHoaDon = hd.MaHoaDon })"
+                           class="btn btn-sm btn-outline-primary"
+                           title="Xem / Thêm món">
+                            <i class="fa fa-eye"></i>
+                        </a>
+
+                                <!-- PHỤC VỤ (CHỈ ÁP DỤNG CHO BÀN & CHƯA THANH TOÁN) -->
+                        @if (hd.TrangThai != "DaThanhToan" && hd.MaBan != null)
+                                {
+                                    <a href="@Url.Action("PhucVu", "Ban",
+                                                                                    new { area = "Admin", maBan = hd.MaBan })"
+                           class="btn btn-sm btn-outline-success ms-1"
+                           title="Phục vụ bàn">
+                            <i class="fa fa-utensils"></i>
+                        </a>
+                                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

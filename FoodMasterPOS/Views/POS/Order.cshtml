@@ -1,0 +1,178 @@
+﻿@model FoodMasterPOS.Models.HoaDon
+@using FoodMasterPOS.Models
+
+@{
+    ViewData["Title"] = "POS - Gọi món";
+    Layout = "~/Views/Shared/_LayoutPOS.cshtml";
+
+    bool isMangVe = Model.MaBan == "MANGVE";
+    var orderTams = ViewBag.OrderTams as List<OrderTam> ?? new();
+    bool vuaMoBan = !isMangVe && !Model.ChiTietHDs.Any() && !orderTams.Any();
+}
+
+@if (vuaMoBan)
+{
+    <div class="alert alert-success mb-3">
+        ✔ Bàn <strong>@Model.MaBan</strong> đã được mở. Bắt đầu gọi món.
+    </div>
+}
+
+<h5 class="fw-bold mb-3">
+    @(isMangVe ? "🛍️ ORDER MANG VỀ" : $"🍽️ BÀN {Model.MaBan}")
+</h5>
+
+<div class="row g-3">
+
+    <!-- ================= DANH SÁCH MÓN ================= -->
+    <div class="col-md-8">
+
+        <!-- ===== TÌM KIẾM ===== -->
+        <form method="get" action="/POS/TimKiemMonAn" class="mb-3">
+            <input type="hidden" name="maBan" value="@Model.MaBan" />
+            <div class="input-group">
+                <input type="text"
+                       name="keyword"
+                       value="@ViewBag.Keyword"
+                       class="form-control"
+                       placeholder="🔍 Tìm món ăn..." />
+                <button class="btn btn-primary">Tìm</button>
+            </div>
+        </form>
+
+        <!-- ===== LỌC DANH MỤC ===== -->
+        <div class="mb-3 d-flex flex-wrap gap-2">
+            <a href="@Url.Action("Order", new { maBan = Model.MaBan })"
+               class="btn btn-sm @(ViewBag.MaDanhMuc == null ? "btn-primary" : "btn-outline-primary")">
+                Tất cả
+            </a>
+
+            @foreach (var dm in ViewBag.DanhMucs)
+            {
+                <a href="@Url.Action("Order", new { maBan = Model.MaBan, maDanhMuc = dm.MaDanhMuc })"
+                   class="btn btn-sm @(ViewBag.MaDanhMuc == dm.MaDanhMuc ? "btn-primary" : "btn-outline-primary")">
+                    @dm.TenDanhMuc
+                </a>
+            }
+        </div>
+
+        <!-- ===== DANH SÁCH MÓN ===== -->
+        <div class="row g-2">
+            @foreach (var mon in ViewBag.MonAns)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <form method="post" action="/POS/AddMonTam">
+                        <input type="hidden" name="maBan" value="@Model.MaBan" />
+                        <input type="hidden" name="maMonAn" value="@mon.MaMonAn" />
+
+                        <button type="submit"
+                                class="btn btn-light border w-100 p-0 text-start overflow-hidden">
+
+                            <img src="~/uploads/monan/@mon.HinhAnh"
+                                 class="w-100"
+                                 style="height:120px; object-fit:cover;" />
+
+                            <div class="p-2">
+                                <div class="fw-bold">@mon.TenMonAn</div>
+                                <small class="text-muted">
+                                    @mon.GiaBan.ToString("N0") đ
+                                </small>
+                            </div>
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ================= HÓA ĐƠN ================= -->
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">🧾 Hóa đơn</div>
+
+            <div class="card-body">
+
+                <!-- ===== MÓN ĐÃ GỌI ===== -->
+                @if (Model.ChiTietHDs.Any())
+                {
+                    <div class="mb-3">
+                        <div class="fw-bold text-success mb-2">✔ Món đã gọi</div>
+
+                        @foreach (var ct in Model.ChiTietHDs)
+                        {
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>@ct.MonAn.TenMonAn × @ct.SoLuong</span>
+                                <span>@ct.ThanhTien.ToString("N0") đ</span>
+                            </div>
+                        }
+                        <hr />
+                    </div>
+                }
+
+                <!-- ===== ORDER TẠM ===== -->
+                <div class="fw-bold mb-2">🕒 Đang chọn</div>
+
+                @if (!orderTams.Any())
+                {
+                    <div class="text-muted text-center py-2">
+                        Chưa có món mới
+                    </div>
+                }
+                else
+                {
+                    @foreach (var ot in orderTams)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="fw-semibold">@ot.TenMonAn</div>
+                                <small class="text-muted">SL: @ot.SoLuong</small>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <form method="post" action="/POS/GiamSoLuongMonTam">
+                                    <input type="hidden" name="maBan" value="@Model.MaBan" />
+                                    <input type="hidden" name="maMonAn" value="@ot.MaMonAn" />
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">−</button>
+                                </form>
+
+                                <strong>
+                                    @((ot.Gia * ot.SoLuong).ToString("N0")) đ
+                                </strong>
+                            </div>
+                        </div>
+                    }
+                }
+
+                <hr />
+
+                @{
+                    var tongTien =
+                        Model.ChiTietHDs.Sum(x => x.ThanhTien)
+                        + orderTams.Sum(x => x.Gia * x.SoLuong);
+                }
+
+                <!-- ===== TỔNG TIỀN ===== -->
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Tổng tiền</span>
+                    <span>@tongTien.ToString("N0") đ</span>
+                </div>
+
+                <!-- ===== XÁC NHẬN ===== -->
+                @if (orderTams.Any())
+                {
+                    <form method="post" action="/POS/XacNhanGoiMon" class="mt-3">
+                        <input type="hidden" name="maBan" value="@Model.MaBan" />
+                        <button class="btn btn-primary w-100">
+                            📣 Xác nhận gọi món
+                        </button>
+                    </form>
+                }
+
+                <a href="/POS" class="btn btn-outline-secondary w-100 mt-2">
+                    ⬅ Quay lại chọn bàn
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>

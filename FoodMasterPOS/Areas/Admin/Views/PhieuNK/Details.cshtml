@@ -1,0 +1,64 @@
+﻿@model FoodMasterPOS.Models.PhieuNK
+
+@{
+    ViewData["Title"] = "Chi tiết phiếu nhập";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-3">Chi tiết phiếu nhập kho</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row mb-2">
+            <div class="col-md-4">
+                <strong>Mã phiếu:</strong> @Model.MaPhieuNK
+            </div>
+            <div class="col-md-4">
+                <strong>Ngày nhập:</strong>
+                @Model.NgayNhap.ToString("dd/MM/yyyy HH:mm")
+            </div>
+            <div class="col-md-4">
+                <strong>Nhân viên:</strong> @Model.NhanVien.HoTen
+            </div>
+        </div>
+
+        <div>
+            <strong>Tổng tiền:</strong>
+            <span class="text-danger fw-bold">
+                @Model.TongTien.ToString("N0") đ
+            </span>
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Nguyên liệu</th>
+            <th class="text-end">Số lượng</th>
+            <th class="text-end">Đơn giá</th>
+            <th class="text-end">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ct in Model.ChiTietNKs)
+        {
+            <tr>
+                <td>@ct.NguyenLieu.TenNguyenLieu</td>
+                <td class="text-end">
+                    @ct.SoLuong.ToString("0.###")
+                </td>
+                <td class="text-end">
+                    @ct.DonGia.ToString("N0") đ
+                </td>
+                <td class="text-end fw-semibold">
+                    @ct.ThanhTien.ToString("N0") đ
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="/Admin/PhieuNK" class="btn btn-secondary mt-3">
+    Quay lại
+</a>

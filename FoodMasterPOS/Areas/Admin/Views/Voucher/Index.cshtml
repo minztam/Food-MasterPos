@@ -1,0 +1,216 @@
+﻿@model IEnumerable<FoodMasterPOS.Models.Voucher>
+
+@{
+    ViewData["Title"] = "Danh sách Voucher";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Danh sách Voucher</h2>
+
+    <a href="@Url.Action("Create", "Voucher", new { area = "Admin" })"
+       class="btn btn-success">
+        + Thêm voucher
+    </a>
+</div>
+
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>Mã</th>
+            <th>Mô tả</th>
+            <th>Giảm (%)</th>
+            <th>Số lượng</th>
+            <th>Hạn sử dụng</th>
+            <th>Điểm đổi</th>
+            <th>Trạng thái</th>
+            <th style="width:180px">Thao tác</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="8" class="text-center text-muted">
+                    Không có voucher nào
+                </td>
+            </tr>
+        }
+        else
+        {
+            foreach (var v in Model)
+            {
+                bool hetHan = v.HanSuDung < DateTime.Now;
+                bool hetLuot = v.SoLuong <= 0;
+
+                <tr id="row-@v.MaVoucher">
+                    <td class="text-center fw-bold">@v.MaVoucher</td>
+                    <td>@v.MoTa</td>
+                    <td class="text-center">@v.PhanTramGiam.ToString("0.##") %</td>
+                    <td class="text-center">@v.SoLuong</td>
+                    <td class="text-center">@v.HanSuDung.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@v.DiemCanDoi</td>
+
+                    <td class="text-center">
+                        @if (hetHan)
+                        {
+                            <span class="badge bg-danger">Hết hạn</span>
+                        }
+                        else if (hetLuot)
+                        {
+                            <span class="badge bg-secondary">Hết lượt</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Còn hiệu lực</span>
+                        }
+                    </td>
+
+                    <td class="text-center">
+                        <a href="@Url.Action("Edit", "Voucher",
+                                                                        new { area = "Admin", id = v.MaVoucher })"
+                   class="btn btn-sm btn-warning">
+                    Sửa
+                </a>
+
+                        <button type="button"
+                                class="btn btn-sm btn-danger"
+                                onclick="openDeleteModal('@v.MaVoucher')">
+                            Xóa
+                        </button>
+                    </td>
+                </tr>
+                }
+        }
+    </tbody>
+</table>
+
+@Html.AntiForgeryToken()
+
+<!-- ===== MODAL XÓA ===== -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="delete-id" />
+                <p>
+                    Bạn có chắc chắn muốn xóa voucher:
+                    <strong id="delete-code"></strong> ?
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Hủy
+                </button>
+                <button type="button" class="btn btn-danger" onclick="deleteVoucher()">
+                    Xóa
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="position-fixed top-0 end-0 p-4" style="z-index:1100">
+    <div id="toast" class="toast align-items-center text-white border-0">
+        <div class="d-flex">
+            <div class="toast-body fw-bold">
+                <i id="toast-icon" class="me-2"></i>
+                <span id="toast-message"></span>
+            </div>
+            <button type="button"
+                    class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        /* ===== TOAST ===== */
+        function createToast(type, icon, title, message) {
+            const toastEl = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastEl.className = 'toast align-items-center text-white border-0';
+
+            if (type === 'success') toastEl.classList.add('bg-success');
+            else if (type === 'error') toastEl.classList.add('bg-danger');
+            else toastEl.classList.add('bg-info');
+
+            toastIcon.className = icon + ' me-2';
+            toastMsg.innerText = message;
+
+            const toast = new bootstrap.Toast(toastEl, {
+                autohide: true,   // tự động ẩn
+                delay: 1000       // thời gian (ms)
+            });
+
+            toast.show();
+        }
+
+        /* ===== MODAL ===== */
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+        function openDeleteModal(id) {
+            document.getElementById('delete-id').value = id;
+            document.getElementById('delete-code').innerText = id;
+            modal.show();
+        }
+
+        /* ===== DELETE AJAX (PHÙ HỢP ACTION) ===== */
+        function deleteVoucher() {
+            const id = document.getElementById('delete-id').value;
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            const formData = new FormData();
+            formData.append("id", id);
+            formData.append("__RequestVerificationToken", token);
+
+            fetch('@Url.Action("DeleteAjax", "Voucher", new { area = "Admin" })', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success) {
+                    document.getElementById('row-' + id)?.remove();
+                    modal.hide();
+
+                    createToast(
+                        'success',
+                        'fa fa-check-circle',
+                        'Thành công',
+                        res.message
+                    );
+                } else {
+                    createToast(
+                        'error',
+                        'fa fa-times-circle',
+                        'Lỗi',
+                        res.message
+                    );
+                }
+            })
+            .catch(() => {
+                createToast(
+                    'error',
+                    'fa fa-times-circle',
+                    'Lỗi',
+                    'Không thể kết nối máy chủ'
+                );
+            });
+        }
+    </script>
+}
+

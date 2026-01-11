@@ -1,0 +1,42 @@
+﻿@model FoodMasterPOS.Models.Kho
+
+@{
+    ViewData["Title"] = "Thêm nguyên liệu vào kho";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-success text-white rounded-top-4">
+            <h4 class="mb-0 fw-bold">Thêm nguyên liệu vào kho</h4>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <!-- Nhập tên nguyên liệu -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Tên nguyên liệu</label>
+                    <input name="tenNguyenLieu"
+                           class="form-control"
+                           placeholder="Nhập tên nguyên liệu..."
+                           required />
+                    <span class="text-danger">
+                        @Html.ValidationMessage("TenNguyenLieu")
+                    </span>
+                </div>
+
+                <!-- Nút -->
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="@Url.Action("Index", "Kho", new { area = "Admin" })" class="btn btn-outline-secondary px-4">
+                        Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-success px-5 fw-bold">
+                        Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,94 @@
+﻿@{
+    ViewData["Title"] = "Thêm Voucher";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0">Thêm Voucher mới</h4>
+    </div>
+
+    <div class="card-body">
+        <form asp-area="Admin"
+              asp-controller="Voucher"
+              asp-action="Create"
+              method="post"
+              novalidate>
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <!-- Mã voucher -->
+            <div class="mb-3">
+                <h6 class="fw-bold mb-1">Mã voucher</h6>
+                <input name="maVoucher"
+                       class="form-control"
+                       placeholder="VD: SALE10, FOOD20" />
+            </div>
+
+            <!-- Mô tả -->
+            <div class="mb-3">
+                <h6 class="fw-bold mb-1">Mô tả</h6>
+                <textarea name="moTa"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Nhập mô tả voucher"></textarea>
+            </div>
+
+            <div class="row">
+                <!-- Phần trăm giảm -->
+                <div class="col-md-4 mb-3">
+                    <h6 class="fw-bold mb-1">Phần trăm giảm (%)</h6>
+                    <input name="phanTramGiam"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           max="100"
+                           class="form-control"
+                           placeholder="0 - 100" />
+                </div>
+
+                <!-- Số lượng -->
+                <div class="col-md-4 mb-3">
+                    <h6 class="fw-bold mb-1">Số lượng</h6>
+                    <input name="soLuong"
+                           type="number"
+                           min="1"
+                           value="1"
+                           class="form-control" />
+                </div>
+
+                <!-- Điểm cần đổi -->
+                <div class="col-md-4 mb-3">
+                    <h6 class="fw-bold mb-1">Điểm cần đổi</h6>
+                    <input name="diemCanDoi"
+                           type="number"
+                           min="0"
+                           value="0"
+                           class="form-control" />
+                </div>
+            </div>
+
+            <!-- Hạn sử dụng -->
+            <div class="mb-4">
+                <h6 class="fw-bold mb-1">Hạn sử dụng</h6>
+                <input name="hanSuDung"
+                       type="date"
+                       class="form-control"
+                       min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end">
+                <a href="@Url.Action("Index", "Voucher", new { area = "Admin"})"
+                   class="btn btn-secondary me-2">
+                    Quay lại
+                </a>
+                <button type="submit" class="btn btn-success">
+                    Lưu Voucher
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

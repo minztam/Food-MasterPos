@@ -1,0 +1,234 @@
+﻿@model IEnumerable<FoodMasterPOS.Models.DanhMucMonAn>
+@{
+    ViewData["Title"] = "Danh mục món ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Danh mục món ăn</h4>
+            <small class="text-muted">
+                Quản lý các nhóm món ăn • Tổng: <strong>@Model.Count()</strong> danh mục
+            </small>
+        </div>
+        <button id="btnAddDanhMuc" class="btn btn-success px-4">
+            <i class="fa fa-plus me-1"></i> Thêm danh mục
+        </button>
+    </div>
+
+    <!-- DANH SÁCH -->
+    <div class="row g-3" id="danhMucContainer">
+        @foreach (var dm in Model)
+        {
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3" id="dm-@dm.MaDanhMuc">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-2">@dm.TenDanhMuc</h6>
+
+                        <div class="small text-muted mb-2">
+                            Mã: <span class="text-primary">@dm.MaDanhMuc</span>
+                        </div>
+
+                        <div class="mb-2">
+                            <span class="badge @(dm.TrangThai ? "bg-success" : "bg-secondary")">
+                                @(dm.TrangThai ? "Hoạt động" : "Ngưng")
+                            </span>
+                        </div>
+
+                        <small class="text-muted; fw-bold">
+                            @dm.MonAns.Count món ăn
+                        </small>
+                    </div>
+
+                    <div class="card-footer bg-light border-0">
+                        <div class="d-flex gap-2">
+                            <button type="button"
+                                    class="btn btn-outline-warning btn-sm w-100 btnEditDanhMuc"
+                                    data-ma="@dm.MaDanhMuc"
+                                    data-ten="@dm.TenDanhMuc"
+                                    data-trangthai="@dm.TrangThai">
+                                Sửa
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm w-100 btnDeleteDanhMuc"
+                                    data-ma="@dm.MaDanhMuc">
+                                Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- EMPTY -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <p>Chưa có danh mục món ăn</p>
+            <button id="btnAddFirst" class="btn btn-success">
+                Thêm danh mục đầu tiên
+            </button>
+        </div>
+    }
+</div>
+
+<!-- MODAL CREATE -->
+<div class="modal fade" id="modalCreate" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Thêm danh mục</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formCreateDanhMuc">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên danh mục</label>
+                        <input type="text" id="tenDanhMuc" name="tenDanhMuc"
+                               class="form-control"
+                               maxlength="50" required />
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-success px-4">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal fade" id="modalEdit" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Sửa danh mục</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditDanhMuc">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maDanhMuc" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên danh mục</label>
+                        <input type="text" name="tenDanhMuc" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái</label>
+                        <select name="trangThai" class="form-select">
+                            <option value="true">Hoạt động</option>
+                            <option value="false">Ngưng</option>
+                        </select>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-warning px-4">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DELETE -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa danh mục này?
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="MaDanhMuc_Delete" />
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button id="btnXacNhanXoa" class="btn btn-danger">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index:1055">
+    <div id="liveToast" class="toast text-white border-0">
+        <div class="d-flex">
+            <div class="toast-body fw-bold">
+                <span id="toastMessage"></span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 8px;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const toastEl = document.getElementById('liveToast');
+        const toast = new bootstrap.Toast(toastEl, { delay: 500 });
+
+        function showToast(type, message) {
+            toastEl.className = `toast text-white border-0 bg-${type}`;
+            $('#toastMessage').text(message);
+            toast.show();
+        }
+
+        $("#btnAddDanhMuc, #btnAddFirst").click(() => $("#modalCreate").modal('show'));
+
+        $("#formCreateDanhMuc").submit(function (e) {
+            e.preventDefault();
+            $.post("/Admin/DanhMucMonAn/Create", $(this).serialize(), function (res) {
+                if (res.success) location.reload();
+                else showToast('danger', res.message);
+            });
+        });
+
+        $(document).on("click", ".btnEditDanhMuc", function () {
+            $("#modalEdit input[name='maDanhMuc']").val($(this).data("ma"));
+            $("#modalEdit input[name='tenDanhMuc']").val($(this).data("ten"));
+            $("#modalEdit select[name='trangThai']").val($(this).data("trangthai"));
+            $("#modalEdit").modal("show");
+        });
+
+        $("#formEditDanhMuc").submit(function (e) {
+            e.preventDefault();
+            $.post("/Admin/DanhMucMonAn/Edit", $(this).serialize(), function (res) {
+                if (res.success) location.reload();
+                else showToast('danger', res.message);
+            });
+        });
+
+        $(document).on("click", ".btnDeleteDanhMuc", function () {
+            $("#MaDanhMuc_Delete").val($(this).data("ma"));
+            $("#modalDelete").modal("show");
+        });
+
+        $("#btnXacNhanXoa").click(function () {
+            $.post("/Admin/DanhMucMonAn/Delete", {
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                maDanhMuc: $("#MaDanhMuc_Delete").val()
+            }, function (res) {
+                if (res.success) location.reload();
+                else showToast('danger', res.message);
+            });
+        });
+    </script>
+}

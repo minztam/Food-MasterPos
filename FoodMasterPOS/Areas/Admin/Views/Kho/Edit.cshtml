@@ -1,0 +1,38 @@
+﻿@model FoodMasterPOS.Models.NguyenLieu
+
+@{
+    ViewData["Title"] = "Sửa nguyên liệu";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+
+    <!-- BẮT BUỘC: name phải là maNguyenLieu -->
+    <input type="hidden"
+           name="maNguyenLieu"
+           value="@Model.MaNguyenLieu" />
+
+    <div class="mb-4">
+        <label class="form-label fw-semibold">Tên nguyên liệu</label>
+
+        <!-- BẮT BUỘC: name phải là tenNguyenLieu -->
+        <input type="text"
+               name="tenNguyenLieu"
+               value="@Model.TenNguyenLieu"
+               class="form-control" />
+
+        @Html.ValidationMessage("TenNguyenLieu", "", new { @class = "text-danger" })
+    </div>
+
+    <div class="d-flex justify-content-between">
+        <a href="@Url.Action("Index", "Kho", new { area = "Admin" })"
+           class="btn btn-outline-secondary">
+            Quay lại
+        </a>
+
+        <button type="submit" class="btn btn-success">
+            Lưu
+        </button>
+    </div>
+</form>

@@ -1,0 +1,151 @@
+﻿@model IEnumerable<FoodMasterPOS.Models.KhachHang>
+
+@{
+    ViewData["Title"] = "Danh sách khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string keyword = ViewBag.Keyword as string ?? "";
+}
+
+<h2 class="mb-3">Danh sách khách hàng</h2>
+
+<!-- ===== TÌM KIẾM ===== -->
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text"
+               name="keyword"
+               value="@keyword"
+               class="form-control"
+               placeholder="Tìm theo tên hoặc SĐT..." />
+    </div>
+
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+            Tìm kiếm
+        </button>
+    </div>
+
+    <div class="col-md-6 text-end">
+        <a href="@Url.Action("Create", "KhachHang", new { area = "Admin" })"
+           class="btn btn-success">
+            + Thêm khách hàng
+        </a>
+    </div>
+</form>
+
+<!-- ===== BẢNG ===== -->
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th style="width:120px">Mã KH</th>
+            <th>Tên khách hàng</th>
+            <th style="width:140px">SĐT</th>
+            <th style="width:120px">Điểm</th>
+            <th style="width:160px">Ngày tham gia</th>
+            <th style="width:120px">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.MaKhachHang</td>
+                    <td>@item.TenKhachHang</td>
+                    <td>@item.SDT</td>
+                    <td class="fw-bold text-primary">@item.DiemTichLuy</td>
+                    <td>@item.NgayThamGia.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-center">
+                        <a href="@Url.Action("Edit","KhachHang",
+                                                               new { area = "Admin", id = item.MaKhachHang })"
+                   class="btn btn-sm btn-warning">
+                    Sửa
+                </a>
+            </td>
+        </tr>
+                }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-center text-muted">
+                    Không có khách hàng phù hợp
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ===== PHÂN TRANG ===== -->
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   href="?page=@(currentPage - 1)&keyword=@keyword">
+                    «
+                </a>
+            </li>
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       href="?page=@i&keyword=@keyword">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                <a class="page-link"
+                   href="?page=@(currentPage + 1)&keyword=@keyword">
+                    »
+                </a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<!-- ===== TOAST ===== -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="liveToast"
+         class="toast text-bg-success border-0"
+         role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                Thành công
+            </div>
+            <button type="button"
+                    class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast">
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const params = new URLSearchParams(window.location.search);
+            const toast = params.get("toast");
+            const message = params.get("message");
+
+            if (toast === "success") {
+                const toastEl = document.getElementById("liveToast");
+                document.getElementById("toastMessage").textContent =
+                    message || "Thao tác thành công";
+
+                new bootstrap.Toast(toastEl, { delay: 3000 }).show();
+
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+    </script>
+}

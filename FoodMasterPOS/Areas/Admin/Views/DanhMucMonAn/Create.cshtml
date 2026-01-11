@@ -1,0 +1,62 @@
+﻿@model string
+@{
+    ViewData["Title"] = "Thêm danh mục món ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-primary">➕ Thêm danh mục mới</h3>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fa fa-arrow-left me-1"></i> Quay lại
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3 p-4">
+    <form asp-area="Admin" asp-controller="DanhMucMonAn" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label fw-semibold">Tên danh mục <span class="text-danger">*</span></label>
+            <input name="tenDanhMuc" class="form-control shadow-sm" placeholder="Ví dụ: Món chính, Tráng miệng..." />
+            @if (ViewData.ModelState[""] != null && ViewData.ModelState[""]!.Errors.Any())
+            {
+                <span class="text-danger small">@ViewData.ModelState[""]!.Errors.First().ErrorMessage</span>
+            }
+        </div>
+
+        <div class="col-12 text-end">
+            <button class="btn btn-primary px-4 py-2 shadow-sm">
+                <i class="fa fa-save me-1"></i> Lưu
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Notifications -->
+<div class="notifications"></div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/toast.css" />
+}
+
+@section Scripts {
+    <script src="~/js/toast.js"></script>
+
+    @* Hiển thị thông báo khi có TempData Success hoặc Error *@
+    @if (TempData["Success"] != null)
+    {
+        <text>
+            <script>
+                createToast('success', 'fa-solid fa-circle-check', 'Thành công', '@TempData["Success"]');
+            </script>
+        </text>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <text>
+            <script>
+                createToast('error', 'fa-solid fa-circle-exclamation', 'Lỗi', '@TempData["Error"]');
+            </script>
+        </text>
+    }
+}

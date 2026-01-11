@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Thêm nhân viên mới";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-gradient text-white text-center py-3 rounded-top-4">
+            <h4 class="mb-0 fw-bold"><i class="fa fa-user-plus me-2"></i> THÊM NHÂN VIÊN</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-area="Admin" asp-controller="NhanVien" asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                        <input name="HoTen" class="form-control" placeholder="Nguyễn Văn A" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                        <input name="email" type="email" class="form-control" placeholder="nv@foodmaster.com" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Mật khẩu <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input name="matKhau" type="password" id="matKhau" class="form-control" required minlength="6" />
+                            <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Vai trò</label>
+                        <select name="VaiTro" class="form-select">
+                            <option value="NhanVien">Nhân viên</option>
+                            <option value="ThuNgan">Thu ngân</option>
+                            <option value="QuanLy">Quản lý</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Người quản lý</label>
+                        <select name="MaQuanLy" class="form-select">
+                            <option value="">-- Không có --</option>
+                            @if (ViewBag.DanhSachQuanLy != null)
+                            {
+                                foreach (var ql in ViewBag.DanhSachQuanLy as List<SelectListItem>)
+                                {
+                                    <option value="@ql.Value">@ql.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Số điện thoại</label>
+                        <input name="SDT" class="form-control" placeholder="0901234567" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Ngày sinh</label>
+                        <input name="NgaySinh" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Giới tính</label>
+                        <select name="GioiTinh" class="form-select">
+                            <option value="">-- Chọn --</option>
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Địa chỉ</label>
+                        <input name="DiaChi" class="form-control" placeholder="123 ABC, Quận 1, TP.HCM" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Avatar</label>
+                        <input name="avatar" type="file" class="form-control" accept="image/*" onchange="previewAvatar(event)" />
+                        <img id="avatarPreview" src="#" alt="Preview" class="img-fluid mt-2 d-none" style="max-height:100px;" />
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button type="submit" class="btn btn-success px-5 me-2"><i class="fa fa-save me-1"></i> Lưu</button>
+                    <a href="@Url.Action("Index", "NhanVien", new { area = "Admin" })" class="btn btn-secondary px-5"><i class="fa fa-arrow-left me-1">
+                        </i> Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const input = document.getElementById('matKhau');
+        const icon = document.querySelector('#matKhau + .input-group button i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function previewAvatar(event) {
+        const preview = document.getElementById('avatarPreview');
+        preview.src = URL.createObjectURL(event.target.files[0]);
+        preview.classList.remove('d-none');
+    }
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
